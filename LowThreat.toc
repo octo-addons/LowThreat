@@ -1,0 +1,8 @@
+## Interface: 11200
+## Title: LowThreat
+## Notes: Tells the raid when the tank's attacks are dodged, parried or missed in the first seconds of a boss fight. /lt
+## Author: Quintis (The Silver Crusade)
+## Version: 1.0.0
+## SavedVariables: LowThreatDB
+
+LowThreat.lua
