@@ -4,7 +4,7 @@ A small addon for tanks on OctoWoW (WoW 1.12 client). When your own attacks
 are dodged, parried or missed in the first seconds of a boss fight, it writes
 one line in chat so the damage dealers know to wait:
 
-    THREAT: LOW THREAT - Maul parried, Swipe dodged
+    THREAT: LOW THREAT - Maul parried, Auto dodged
 
 It replaces the macro you would otherwise press by hand, and it is quiet for
 the rest of the fight.
@@ -17,6 +17,7 @@ the rest of the fight.
   does not count: it has to have been on someone else for 3 seconds.
 - Reports **dodge, parry and miss** on your own attacks. Attacks that land in
   the same moment go out as one line, with at least 2 seconds between lines.
+- **Swipe is not reported** (1.1.0); `/lt swipe` turns it back on.
 - A **resisted taunt** (Growl, Taunt, ...) is reported at any time in the fight.
 - **Druids:** only in bear form. Other classes: always.
 - Writes to **Say** by default. Yell, Party, Raid, Raid Warning, a numbered
@@ -53,6 +54,7 @@ Requires the English client: it reads the English combat log lines.
 | `/lt gap 2` | Shortest time between two lines |
 | `/lt text THREAT: LOW THREAT` | The words in front |
 | `/lt taunt` | Report resisted taunts, on or off |
+| `/lt swipe` | Report Swipe too, on or off (off by default) |
 | `/lt bear` | Druid: bear form only, on or off |
 | `/lt all` | Every mob counts, not only bosses (for testing) |
 | `/lt test` | Send one example line now |

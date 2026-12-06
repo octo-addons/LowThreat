@@ -1,4 +1,4 @@
--- LowThreat 1.0.0
+-- LowThreat 1.1.0
 -- Tells the raid when the tank's own attacks are dodged, parried or missed
 -- in the first seconds of a boss fight, so the damage dealers know to wait.
 --
@@ -7,7 +7,7 @@
 -- The addon only reads the combat log and writes one chat line. It never
 -- casts, targets or moves anything.
 
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 
 local DEFAULTS = {
   enabled  = true,
@@ -19,6 +19,7 @@ local DEFAULTS = {
   all      = false,                 -- true: every mob counts, not only bosses (for testing)
   bearOnly = true,                  -- druids: only while in bear form
   taunt    = true,                  -- also report a resisted taunt (at any time in the fight)
+  swipe    = false,                 -- 1.1.0: a dodged/parried/missed Swipe is not reported (/lt swipe)
   prefix   = "THREAT: LOW THREAT",
 }
 
@@ -129,8 +130,8 @@ local function push(text, now)
   if n < 6 then table.insert(S.queue, text) end
 end
 
--- Attacks that land in the same moment (Maul with its swing, Swipe right
--- after) go out as one line, and never more often than the gap allows.
+-- Attacks that land in the same moment (Maul with its swing) go out as one
+-- line, and never more often than the gap allows.
 local function flush(now)
   if table.getn(S.queue) == 0 then return end
   if now < S.queueAt + 0.4 then return end
@@ -155,6 +156,8 @@ local function onAvoid(what, how, mob)
     return
   end
   if how ~= "dodged" and how ~= "parried" and how ~= "missed" then return end
+  -- 1.1.0: Swipe is quiet unless /lt swipe turns it on
+  if what == "Swipe" and not d.swipe then return end
   if not inWindow(f, now) then return end
   push(what .. " " .. how, now)
 end
@@ -190,8 +193,9 @@ local function status()
     .. (d.swap > 0 and (", and " .. d.swap .. " sec after the boss turns to me") or "")
     .. ". " .. (d.all and "Every mob counts (test mode). " or "Bosses only. ")
     .. (d.bearOnly and "Druid: bear form only. " or "")
-    .. (d.taunt and "Resisted taunts are reported. " or ""))
-  say("text: " .. d.prefix .. " - Maul parried, Swipe dodged")
+    .. (d.taunt and "Resisted taunts are reported. " or "")
+    .. (d.swipe and "Swipe is reported." or "Swipe is not reported."))
+  say("text: " .. d.prefix .. " - Maul parried, Auto dodged")
 end
 
 local function help()
@@ -204,6 +208,7 @@ local function help()
   say("/lt all               - every mob counts, for testing (now " .. (DB().all and "on" or "off") .. ")")
   say("/lt bear              - druid: bear form only (now " .. (DB().bearOnly and "on" or "off") .. ")")
   say("/lt taunt             - report resisted taunts (now " .. (DB().taunt and "on" or "off") .. ")")
+  say("/lt swipe             - report Swipe too (now " .. (DB().swipe and "on" or "off") .. ")")
   say("/lt test              - send one example line now")
 end
 
@@ -244,6 +249,7 @@ local function slash(msg)
   if cmd == "all" then d.all = not d.all status() return end
   if cmd == "bear" then d.bearOnly = not d.bearOnly status() return end
   if cmd == "taunt" then d.taunt = not d.taunt status() return end
+  if cmd == "swipe" then d.swipe = not d.swipe status() return end
   if cmd == "test" then send(d.prefix .. " - Maul parried (test)") return end
   help()
 end
